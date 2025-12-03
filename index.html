@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>8-Bit Digital Monsters</title>
+    <style>
+        /* Retro 8-bit style */
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        body {
+            margin: 0;
+            padding: 50px;
+            font-family: 'Press Start 2P', cursive;
+            background: #1a1a1a; /* dark retro background */
+            color: #00ff99; /* neon green text for retro feel */
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 36px;
+            color: #ff6f61;
+            margin-bottom: 20px;
+        }
+
+        #pet-image {
+            width: 200px;
+            height: 200px;
+            image-rendering: pixelated;
+            border: 4px solid #00ff99;
+            margin-bottom: 20px;
+        }
+
+        #stats {
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 14px;
+            margin: 10px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            background-color: #ffcc00;
+            color: #000;
+            box-shadow: 0 0 5px #00ff99;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px #ffcc00;
+        }
+
+        input {
+            padding: 10px;
+            font-size: 14px;
+            border-radius: 4px;
+            border: 1px solid #00ff99;
+            margin-bottom: 20px;
+            background: #000;
+            color: #00ff99;
+        }
+    </style>
+</head>
+<body>
+
+<h1>8-Bit Digital Monsters</h1>
+
+<!-- Username -->
+<div id="username-section">
+    <input type="text" id="username-input" placeholder="Enter your username">
+    <button onclick="setUsername()">Start</button>
+</div>
+
+<div id="username-display"></div>
+
+<!-- Monster selection -->
+<div id="pet-selection" style="display:none;">
+    <p>Choose your Digital Monster:</p>
+    <button onclick="choosePet('firemon')">FireMon 🔥</button>
+    <button onclick="choosePet('watermon')">WaterMon 💧</button>
+    <button onclick="choosePet('leafmon')">LeafMon 🌿</button>
+</div>
+
+<!-- Pet area -->
+<div id="pet-area" style="display:none;">
+    <img id="pet-image" src="" alt="Your Digital Monster">
+    <div id="stats">
+        Hunger: <span id="hunger">0</span><br>
+        Happiness: <span id="happiness">0</span>
+    </div>
+    <button onclick="feedPet()">Feed</button>
+    <button onclick="playWithPet()">Play</button>
+</div>
+
+<script>
+    // Load username if exists
+    if(localStorage.getItem('username')) {
+        document.getElementById('username-input').value = localStorage.getItem('username');
+        startGame();
+    }
+
+    let pet = null;
+    let hunger = 50;
+    let happiness = 50;
+
+    function setUsername() {
+        const username = document.getElementById('username-input').value.trim();
+        if(username === '') {
+            alert('Please enter a username!');
+            return;
+        }
+        localStorage.setItem('username', username);
+        startGame();
+    }
+
+    function startGame() {
+        document.getElementById('username-section').style.display = 'none';
+        document.getElementById('username-display').innerText = 'Welcome, ' + localStorage.getItem('username') + '!';
+        document.getElementById('pet-selection').style.display = 'block';
+
+        // Load pet if exists
+        const savedPet = JSON.parse(localStorage.getItem('petData'));
+        if(savedPet) {
+            pet = savedPet.type;
+            hunger = savedPet.hunger;
+            happiness = savedPet.happiness;
+            showPet();
+        }
+    }
+
+    function choosePet(type) {
+        pet = type;
+        hunger = 50;
+        happiness = 50;
+        savePet();
+        showPet();
+    }
+
+    function showPet() {
+        document.getElementById('pet-selection').style.display = 'none';
+        document.getElementById('pet-area').style.display = 'block';
+
+        const images = {
+            firemon: 'https://i.imgur.com/8rA6m42.png', // placeholder 8-bit style
+            watermon: 'https://i.imgur.com/1hk2b8h.png',
+            leafmon: 'https://i.imgur.com/K0t4oGp.png'
+        };
+
+        document.getElementById('pet-image').src = images[pet];
+        updateStats();
+    }
+
+    function feedPet() {
+        hunger = Math.max(0, hunger - 10);
+        happiness = Math.min(100, happiness + 5);
+        updateStats();
+        savePet();
+    }
+
+    function playWithPet() {
+        happiness = Math.min(100, happiness + 10);
+        hunger = Math.min(100, hunger + 5);
+        updateStats();
+        savePet();
+    }
+
+    function updateStats() {
+        document.getElementById('hunger').innerText = hunger;
+        document.getElementById('happiness').innerText = happiness;
+    }
+
+    function savePet() {
+        localStorage.setItem('petData', JSON.stringify({
+            type: pet,
+            hunger: hunger,
+            happiness: happiness
+        }));
+    }
+
+    // Stats decrease over time
+    setInterval(() => {
+        if(pet) {
+            hunger = Math.min(100, hunger + 1);
+            happiness = Math.max(0, happiness - 1);
+            updateStats();
+            savePet();
+        }
+    }, 60000); // every 1 minute
+</script>
+
+</body>
+</html>
